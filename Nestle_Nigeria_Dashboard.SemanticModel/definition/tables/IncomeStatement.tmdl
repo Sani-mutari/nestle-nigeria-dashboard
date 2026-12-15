@@ -1,0 +1,45 @@
+table IncomeStatement
+	lineageTag: ce64a960-b779-44b2-8f50-69a43619f62d
+
+	column Line
+		dataType: string
+		lineageTag: 72671a25-41c8-482c-a3bf-446346901a55
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 84c5be84-8832-4717-9b0d-0a53fc85d35f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Sign
+		dataType: int64
+		isHidden
+		lineageTag: 9c90c7d9-110b-4e5c-8b67-80258c8470ac
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Sign]
+
+	partition IncomeStatement = calculated
+		mode: import
+		source =
+				DATATABLE("Line", STRING, "Order", INTEGER, "Sign", INTEGER, {
+				    {"Revenue", 1, 1},
+				    {"Cost of sales", 2, -1},
+				    {"Gross profit", 3, 1},
+				    {"Other income", 4, 1},
+				    {"Marketing and distribution", 5, -1},
+				    {"Administration", 6, -1},
+				    {"Impairment of financial assets", 7, -1},
+				    {"Operating profit", 8, 1},
+				    {"Net finance cost", 9, -1},
+				    {"Profit before tax", 10, 1},
+				    {"Income tax", 11, -1},
+				    {"Profit after tax", 12, 1}
+				})
+

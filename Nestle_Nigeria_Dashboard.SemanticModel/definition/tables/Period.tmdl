@@ -1,0 +1,56 @@
+table Period
+	lineageTag: 4e849134-6616-4c6f-87c7-af634cc3927d
+
+	column Key
+		dataType: string
+		isKey
+		lineageTag: fa607480-ea43-4853-9910-ad2acb2ebdc9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Key]
+
+	column Period
+		dataType: string
+		lineageTag: 926b67dc-f4c1-4e26-b74a-f29c7704073f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Period]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 46541b96-414a-4291-a54c-d85b797f6889
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column 'Full Year'
+		dataType: int64
+		isHidden
+		lineageTag: 1f7083f1-b883-4752-8cbe-eea58c2ea43d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Full Year]
+
+	column 'Balance Date'
+		dataType: string
+		lineageTag: 06e643fe-7e78-490a-a89d-cbe23b27814a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Balance Date]
+		sortByColumn: Order
+
+	partition Period = calculated
+		mode: import
+		source =
+				DATATABLE("Key", STRING, "Period", STRING, "Order", INTEGER, "Full Year", INTEGER, "Balance Date", STRING, {
+				    {"FY2021", "2021", 1, 1, "Dec 2021"},
+				    {"FY2022", "2022", 2, 1, "Dec 2022"},
+				    {"FY2023", "2023", 3, 1, "Dec 2023"},
+				    {"FY2024", "2024", 4, 1, "Dec 2024"},
+				    {"FY2025", "2025", 5, 1, "Dec 2025"},
+				    {"9M2025", "9M 2025", 6, 0, "Sep 2025"},
+				    {"9M2026", "9M 2026", 7, 0, "Sep 2026"}
+				})
+

@@ -1,0 +1,60 @@
+table 'Quarter Picker'
+	lineageTag: 2f10582b-7ce9-4e34-990d-516d49726b57
+
+	column Quarter
+		dataType: string
+		lineageTag: 834aa57d-0e9f-436a-9591-c602eebdb84a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 37be773f-b263-4e28-8664-29ed8f2c5fa3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: 0d5a89dc-64b4-45d4-ba12-8d7cd66c2cb0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Key]
+
+	column 'Prior Key'
+		dataType: string
+		isHidden
+		lineageTag: 8d68fdbd-95a3-46d5-9766-4a74cf2b89fc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Prior Key]
+
+	column 'Prior Name'
+		dataType: string
+		isHidden
+		lineageTag: 425cceec-a2f3-43ab-9366-14f50f6ed87b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Prior Name]
+
+	partition 'Quarter Picker' = calculated
+		mode: import
+		source =
+				DATATABLE("Quarter", STRING, "Order", INTEGER, "Key", STRING, "Prior Key", STRING, "Prior Name", STRING, {
+				    {"Q1 2024", 100, "2024 Q1", "", ""},
+				    {"Q2 2024", 99, "2024 Q2", "", ""},
+				    {"Q3 2024", 98, "2024 Q3", "", ""},
+				    {"Q4 2024", 97, "2024 Q4", "", ""},
+				    {"Q1 2025", 96, "2025 Q1", "2024 Q1", "Q1 2024"},
+				    {"Q2 2025", 95, "2025 Q2", "2024 Q2", "Q2 2024"},
+				    {"Q3 2025", 94, "2025 Q3", "2024 Q3", "Q3 2024"},
+				    {"Q4 2025", 93, "2025 Q4", "2024 Q4", "Q4 2024"},
+				    {"Q1 2026", 92, "2026 Q1", "2025 Q1", "Q1 2025"},
+				    {"Q2 2026", 91, "2026 Q2", "2025 Q2", "Q2 2025"},
+				    {"Q3 2026", 90, "2026 Q3", "2025 Q3", "Q3 2025"}
+				})
+

@@ -1,0 +1,37 @@
+table 'Balance Sheet'
+	lineageTag: 42ffc02c-9c24-4646-98dc-8e9243981a8e
+
+	column Item
+		dataType: string
+		lineageTag: ea8297af-b355-4c74-ba59-023329ec8857
+		summarizeBy: none
+		sourceColumn: Item
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: 75620d2e-734f-4ef2-a94f-58e7cdbf614b
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 57df1cb5-d321-4980-b0c7-fb9b4221aef9
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition 'Balance Sheet' = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblPosition", Kind = "Table"]}[Data],
+				  Unpivot = Table.UnpivotOtherColumns(Data, {"Item"}, "Key", "Raw"),
+				  Naira = Table.AddColumn(Unpivot, "Amount", each Number.From([Raw]) * 1000, type number),
+				  Result = Table.TransformColumnTypes(Table.RemoveColumns(Naira, {"Raw"}), {{"Item", type text}, {"Key", type text}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+

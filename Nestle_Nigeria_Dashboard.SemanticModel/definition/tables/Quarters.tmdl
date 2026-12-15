@@ -1,0 +1,44 @@
+table Quarters
+	lineageTag: b27ed05c-903f-4226-ac45-47266e42fa06
+
+	column Key
+		dataType: string
+		isKey
+		lineageTag: d8cb3489-a886-4d8c-a39d-198c80418c87
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Key]
+
+	column Quarter
+		dataType: string
+		lineageTag: 72b8200e-4af2-4a21-a899-bd693bc406b9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: e143ad4f-093b-4a4a-a0a9-f8751071e1cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition Quarters = calculated
+		mode: import
+		source =
+				DATATABLE("Key", STRING, "Quarter", STRING, "Order", INTEGER, {
+				    {"2024 Q1", "Q1 2024", 1},
+				    {"2024 Q2", "Q2 2024", 2},
+				    {"2024 Q3", "Q3 2024", 3},
+				    {"2024 Q4", "Q4 2024", 4},
+				    {"2025 Q1", "Q1 2025", 5},
+				    {"2025 Q2", "Q2 2025", 6},
+				    {"2025 Q3", "Q3 2025", 7},
+				    {"2025 Q4", "Q4 2025", 8},
+				    {"2026 Q1", "Q1 2026", 9},
+				    {"2026 Q2", "Q2 2026", 10},
+				    {"2026 Q3", "Q3 2026", 11}
+				})
+

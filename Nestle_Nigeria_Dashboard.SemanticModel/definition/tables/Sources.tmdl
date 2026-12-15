@@ -1,0 +1,48 @@
+table Sources
+	lineageTag: 6e2af516-1047-4ad7-9de9-8c0eeacc6b3a
+
+	column Filing
+		dataType: string
+		lineageTag: 71cb5a71-2a84-47bf-837f-1a63f4e74ffb
+		summarizeBy: none
+		sourceColumn: Filing
+		sortByColumn: Order
+
+	column Status
+		dataType: string
+		lineageTag: 82c345c8-69ef-46d6-a40b-f989fae43504
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Used for'
+		dataType: string
+		lineageTag: 728f5a4a-ac59-4d40-9fe9-06f94abc6baa
+		summarizeBy: none
+		sourceColumn: Used for
+
+	column Link
+		dataType: string
+		lineageTag: df2b1cf2-ef94-4fae-8611-eeb979366aaf
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: Link
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: e60a8563-8faf-47e9-ae5e-334630608905
+		summarizeBy: none
+		sourceColumn: Order
+
+	partition Sources = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblSources", Kind = "Table"]}[Data],
+				  Result = Table.TransformColumnTypes(Table.AddIndexColumn(Data, "Order", 1, 1), {{"Filing", type text}, {"Status", type text}, {"Used for", type text}, {"Link", type text}, {"Order", Int64.Type}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+

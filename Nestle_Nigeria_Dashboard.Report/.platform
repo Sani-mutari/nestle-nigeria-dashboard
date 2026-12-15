@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Nestle_Nigeria_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "475b4619-667f-4732-9f1f-676e85df1515"
+  }
+}

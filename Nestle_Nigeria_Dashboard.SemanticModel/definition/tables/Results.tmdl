@@ -1,0 +1,37 @@
+table Results
+	lineageTag: 65fdd3a9-bbf4-4423-b271-5b60a6bdaf8a
+
+	column Line
+		dataType: string
+		lineageTag: ef1392af-4ff0-48a8-a18c-3a9a7ba57e1f
+		summarizeBy: none
+		sourceColumn: Line
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: 30d6c124-b661-4fee-9780-dc383c6e12d5
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 9946a0bc-a641-4364-a81c-983166d96303
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition Results = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblResults", Kind = "Table"]}[Data],
+				  Unpivot = Table.UnpivotOtherColumns(Data, {"Line", "Unit"}, "Key", "Raw"),
+				  Naira = Table.AddColumn(Unpivot, "Amount", each if [Unit] = "₦" then Number.From([Raw]) else Number.From([Raw]) * 1000, type number),
+				  Result = Table.TransformColumnTypes(Table.RemoveColumns(Naira, {"Unit", "Raw"}), {{"Line", type text}, {"Key", type text}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+

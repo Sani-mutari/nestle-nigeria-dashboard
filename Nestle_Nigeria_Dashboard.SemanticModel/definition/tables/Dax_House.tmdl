@@ -1,0 +1,1969 @@
+table Dax_House
+	lineageTag: 19925e33-da88-4d1f-95f9-5f1d6d22342e
+
+	measure 'Selected Key' =
+			VAR o = MIN('Period Picker'[Order])
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Order] = o), 'Period Picker'[Key])
+		displayFolder: 0. Selection
+		lineageTag: 8dfdce86-5e9a-42ae-b22a-3f1745a2db12
+
+	measure 'Prior Key' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Prior Key])
+		displayFolder: 0. Selection
+		lineageTag: 30c68466-f07f-4477-9af6-93301fd9e027
+
+	measure 'Selected Name' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Name])
+		displayFolder: 0. Selection
+		lineageTag: 49ddd5c7-ec44-43fe-b4f1-0a87b02075d5
+
+	measure 'Prior Name' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Prior Name])
+		displayFolder: 0. Selection
+		lineageTag: 9602d305-3822-4f7a-b75b-bfe74f6881ff
+
+	measure 'Balance Prior Key' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Balance Prior Key])
+		displayFolder: 0. Selection
+		lineageTag: f233c95b-7f9b-4d45-a5ce-92081ff7b033
+
+	measure 'Balance Name' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Balance Name])
+		displayFolder: 0. Selection
+		lineageTag: 63db9485-d68e-4284-82df-11ecf349c5f8
+
+	measure 'Balance Prior Name' =
+			VAR k = [Selected Key]
+			RETURN MAXX(FILTER(ALL('Period Picker'), 'Period Picker'[Key] = k), 'Period Picker'[Balance Prior Name])
+		displayFolder: 0. Selection
+		lineageTag: 2ae484b2-cb40-4770-880d-65ecd520e4d8
+
+	measure 'Selected Quarter Key' =
+			VAR o = MIN('Quarter Picker'[Order])
+			RETURN MAXX(FILTER(ALL('Quarter Picker'), 'Quarter Picker'[Order] = o), 'Quarter Picker'[Key])
+		displayFolder: 0. Selection
+		lineageTag: 9d65fb24-49ee-48e5-9843-bd37cd188be7
+
+	measure 'Prior Quarter Key' =
+			VAR k = [Selected Quarter Key]
+			RETURN MAXX(FILTER(ALL('Quarter Picker'), 'Quarter Picker'[Key] = k), 'Quarter Picker'[Prior Key])
+		displayFolder: 0. Selection
+		lineageTag: 6a5edd75-4c59-4592-ac94-c5a738d9ebea
+
+	measure 'Quarter Name' =
+			VAR k = [Selected Quarter Key]
+			RETURN MAXX(FILTER(ALL('Quarter Picker'), 'Quarter Picker'[Key] = k), 'Quarter Picker'[Quarter])
+		displayFolder: 0. Selection
+		lineageTag: 3d3ceb8b-da19-4890-a538-3bfbe8fdd4f1
+
+	measure 'Prior Quarter Name' =
+			VAR k = [Selected Quarter Key]
+			RETURN MAXX(FILTER(ALL('Quarter Picker'), 'Quarter Picker'[Key] = k), 'Quarter Picker'[Prior Name])
+		displayFolder: 0. Selection
+		lineageTag: f610453a-3313-4eb6-8dc5-bc2da56cd66c
+
+	measure Revenue = CALCULATE(SUM(Results[Amount]), Results[Line] = "Revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 37ee7d33-bab0-4442-bebb-741acd7a2807
+
+	measure 'Revenue Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Revenue], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: b16d075d-2a19-442d-919f-b8e8200592e0
+
+	measure 'Revenue Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Revenue], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: fa6bb280-16f2-44fd-a31c-cc3e1698f6f6
+
+	measure 'Revenue Text' =
+			VAR v = [Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 694c1f7c-eb88-4e98-8e47-fd0ba7e6f9bd
+
+	measure 'Revenue Change' =
+			VAR v = [Revenue Now]
+			VAR b = [Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 16dc756d-6385-4667-a646-2d7ba6e6141a
+
+	measure 'Revenue Change Color' = IF(ISBLANK([Revenue Before]), "#8B8198", IF([Revenue Now] >= [Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: c9bcf3b9-de83-498f-8ee8-5c9936fa9fa9
+
+	measure 'Cost of Sales' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Cost of sales")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 7846199f-40d8-450d-a6a0-29cebbef2854
+
+	measure 'Cost of Sales Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Cost of Sales], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 8e68f5b1-6367-464b-b164-dc85afb9e222
+
+	measure 'Cost of Sales Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Cost of Sales], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 990401e3-5004-4b93-b43d-f9d930e36348
+
+	measure 'Cost of Sales Text' =
+			VAR v = [Cost of Sales Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 07bf5454-f49b-4dce-bc55-b0b3346c1d69
+
+	measure 'Cost of Sales Change' =
+			VAR v = [Cost of Sales Now]
+			VAR b = [Cost of Sales Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 3593aba0-c919-4755-95e7-cb1202970993
+
+	measure 'Cost of Sales Change Color' = IF(ISBLANK([Cost of Sales Before]), "#8B8198", IF([Cost of Sales Now] >= [Cost of Sales Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: 5febd0c7-ae2b-409d-a489-3c82dafa2ffd
+
+	measure 'Gross Profit' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Gross profit")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: d2c5bbc1-0f62-4639-8849-773af19adfe2
+
+	measure 'Gross Profit Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Gross Profit], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 52db46fe-bcf7-4758-8330-a86dc9fdc7d5
+
+	measure 'Gross Profit Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Gross Profit], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: ce5ad28d-c305-44f1-b717-96afc93d4192
+
+	measure 'Gross Profit Text' =
+			VAR v = [Gross Profit Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: bd367b18-267d-4634-b09f-46484159ca0b
+
+	measure 'Gross Profit Change' =
+			VAR v = [Gross Profit Now]
+			VAR b = [Gross Profit Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: ed53e36a-6d24-428b-808f-29dd650eba0c
+
+	measure 'Gross Profit Change Color' = IF(ISBLANK([Gross Profit Before]), "#8B8198", IF([Gross Profit Now] >= [Gross Profit Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: f417a365-e901-4960-b588-e05a19e7fbf5
+
+	measure 'Other Income' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Other income")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: f9f99ed9-fada-4408-b30b-3988753b6fd4
+
+	measure 'Other Income Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Other Income], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 56dfb332-f452-4040-84b9-3e2b80469e64
+
+	measure 'Other Income Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Other Income], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 3ee15593-c931-4046-90aa-e95fba082726
+
+	measure 'Other Income Text' =
+			VAR v = [Other Income Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 1d13139e-49bf-41d8-89d0-8c9bd162b230
+
+	measure 'Other Income Change' =
+			VAR v = [Other Income Now]
+			VAR b = [Other Income Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 8bcd9e66-1dfd-4160-80aa-adea86b82157
+
+	measure 'Other Income Change Color' = IF(ISBLANK([Other Income Before]), "#8B8198", IF([Other Income Now] >= [Other Income Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: fa52a404-10f2-4fa8-8045-59b379918924
+
+	measure Marketing = CALCULATE(SUM(Results[Amount]), Results[Line] = "Marketing and distribution")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 0898a7f6-788f-4cbc-9544-13ae91485f92
+
+	measure 'Marketing Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Marketing], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 11900b8b-9e49-4bed-8923-af310e9ebafc
+
+	measure 'Marketing Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Marketing], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 0e928415-a332-4a68-a385-addb096bbfad
+
+	measure 'Marketing Text' =
+			VAR v = [Marketing Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 4a4f6a4f-0e62-4da7-ac21-af5710c9ba4f
+
+	measure 'Marketing Change' =
+			VAR v = [Marketing Now]
+			VAR b = [Marketing Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 720ecdfa-b4d6-40bd-a396-861e78c5f486
+
+	measure 'Marketing Change Color' = IF(ISBLANK([Marketing Before]), "#8B8198", IF([Marketing Now] >= [Marketing Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: a750b7cc-d4a9-49a6-b33f-58eba4ed1883
+
+	measure Administration = CALCULATE(SUM(Results[Amount]), Results[Line] = "Administration")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 2935b6e6-03e9-4712-908e-09f9fa34d04a
+
+	measure 'Administration Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Administration], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: df25291f-e755-458a-9ce1-524a0482c1cb
+
+	measure 'Administration Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Administration], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 9da0fd81-44db-49e2-8ae6-9c09ebd70744
+
+	measure 'Administration Text' =
+			VAR v = [Administration Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 1306641b-526d-49e8-ab87-e7eb6f3b0ff6
+
+	measure 'Administration Change' =
+			VAR v = [Administration Now]
+			VAR b = [Administration Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 8e178044-a55e-4e9b-9b89-e275ceb63c58
+
+	measure 'Administration Change Color' = IF(ISBLANK([Administration Before]), "#8B8198", IF([Administration Now] >= [Administration Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: 445d730f-65d2-4c32-8cd3-f79aeaf88092
+
+	measure Impairment = CALCULATE(SUM(Results[Amount]), Results[Line] = "Impairment of financial assets")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 99ce09e8-209e-4686-8452-ddb186ba5c14
+
+	measure 'Impairment Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Impairment], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 5ca85d69-eab3-44e1-86b5-f0f21cdbec85
+
+	measure 'Impairment Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Impairment], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: ffa564a6-186e-4518-9655-f1c01003c120
+
+	measure 'Impairment Text' =
+			VAR v = [Impairment Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 946f7a73-1969-4b73-b560-8ab4663380ce
+
+	measure 'Impairment Change' =
+			VAR v = [Impairment Now]
+			VAR b = [Impairment Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: f38ea89a-b077-4830-8def-142fff610184
+
+	measure 'Impairment Change Color' = IF(ISBLANK([Impairment Before]), "#8B8198", IF([Impairment Now] >= [Impairment Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: 99b0eb01-e723-4fd2-b082-e9ef35a99436
+
+	measure 'Operating Profit' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Operating profit")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 0c09fd69-7a4c-450f-9af7-aab60fac442c
+
+	measure 'Operating Profit Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Operating Profit], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: acff8cd0-61b2-4fe2-ba00-3d77b5ca9e7f
+
+	measure 'Operating Profit Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Operating Profit], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 1ac6adb6-a48d-4b93-89ce-fb1e02f26a2d
+
+	measure 'Operating Profit Text' =
+			VAR v = [Operating Profit Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 6001f871-1c36-4758-a513-3b71a0f19a8f
+
+	measure 'Operating Profit Change' =
+			VAR v = [Operating Profit Now]
+			VAR b = [Operating Profit Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: cedb703f-30e6-4ea9-9e2c-13848a501bca
+
+	measure 'Operating Profit Change Color' = IF(ISBLANK([Operating Profit Before]), "#8B8198", IF([Operating Profit Now] >= [Operating Profit Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: eb42c6c1-8212-4bee-959e-fb927d53d6a9
+
+	measure 'Net Finance Cost' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Net finance cost")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 1a399a39-c80b-473c-87a6-6b3ac05919aa
+
+	measure 'Net Finance Cost Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Net Finance Cost], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: ee214559-e476-46c0-9f49-3183b0b646dc
+
+	measure 'Net Finance Cost Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Net Finance Cost], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 2ee66b18-6d47-4be2-a396-da7e9b6f3619
+
+	measure 'Net Finance Cost Text' =
+			VAR v = [Net Finance Cost Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 2b45120b-43d5-4fd5-a109-bd6dc397c328
+
+	measure 'Net Finance Cost Change' =
+			VAR v = [Net Finance Cost Now]
+			VAR b = [Net Finance Cost Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: e1c4a924-b3a6-429d-8506-2ec4781716f5
+
+	measure 'Net Finance Cost Change Color' = IF(ISBLANK([Net Finance Cost Before]), "#8B8198", IF([Net Finance Cost Now] >= [Net Finance Cost Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: a39862c9-5930-4fbd-a1f4-1d7d8fd327da
+
+	measure 'Profit before Tax' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Profit before tax")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 3a2c1d81-2083-4301-b3e4-daff05d7a0bb
+
+	measure 'Profit before Tax Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Profit before Tax], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: aebb2425-43b1-4427-bd67-52d5afd9de42
+
+	measure 'Profit before Tax Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Profit before Tax], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 2589981f-1b59-40c6-bff1-0e3b294dde1d
+
+	measure 'Profit before Tax Text' =
+			VAR v = [Profit before Tax Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: e856aabc-d6a5-4aeb-a8d6-cc761bfe2d93
+
+	measure 'Profit before Tax Change' =
+			VAR v = [Profit before Tax Now]
+			VAR b = [Profit before Tax Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 3e49255a-373f-47bb-92fd-523e895f8005
+
+	measure 'Profit before Tax Change Color' = IF(ISBLANK([Profit before Tax Before]), "#8B8198", IF([Profit before Tax Now] >= [Profit before Tax Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: eacf72de-0e51-4ae5-8624-1ea04e5f73d3
+
+	measure 'Income Tax' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Income tax")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: d9e08ed8-5e40-486f-a424-8af1a0033e99
+
+	measure 'Income Tax Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Income Tax], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 0db8da2e-471d-4f83-a368-eb3a427435c3
+
+	measure 'Income Tax Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Income Tax], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 7a1a380a-18d1-4f5f-af15-70fe1e630d94
+
+	measure 'Income Tax Text' =
+			VAR v = [Income Tax Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 768e435f-f972-4d65-b9f6-fd5c0a4970e2
+
+	measure 'Income Tax Change' =
+			VAR v = [Income Tax Now]
+			VAR b = [Income Tax Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 9d045305-3545-45cf-bed0-08a30d2adcb6
+
+	measure 'Income Tax Change Color' = IF(ISBLANK([Income Tax Before]), "#8B8198", IF([Income Tax Now] >= [Income Tax Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: ee954ac9-45d6-4eeb-9b65-b174ee77afbf
+
+	measure 'Profit after Tax' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Profit after tax")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 96455f3d-f15b-44d7-b3f1-6868dad47cbf
+
+	measure 'Profit after Tax Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Profit after Tax], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: b732e412-097e-4021-a90b-9e2b236b3cf3
+
+	measure 'Profit after Tax Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Profit after Tax], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 51dacb8e-dcb0-41f9-87b6-7480746d9f4a
+
+	measure 'Profit after Tax Text' =
+			VAR v = [Profit after Tax Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 986bdb75-087d-45fc-992b-d3c396ef9af8
+
+	measure 'Profit after Tax Change' =
+			VAR v = [Profit after Tax Now]
+			VAR b = [Profit after Tax Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: af50bf91-4794-4fec-9ec1-5128e79356aa
+
+	measure 'Profit after Tax Change Color' = IF(ISBLANK([Profit after Tax Before]), "#8B8198", IF([Profit after Tax Now] >= [Profit after Tax Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: f4f16f5f-328f-4e92-8566-263bf8d925bf
+
+	measure 'Operating Cash' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Cash from operations")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: e49cc980-8e5e-41dc-956b-e6c06579830d
+
+	measure 'Operating Cash Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Operating Cash], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 8cef95fb-faab-4022-9200-9b78ea3c2daf
+
+	measure 'Operating Cash Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Operating Cash], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: c9180b53-ec4a-4133-bc33-ad4185def1be
+
+	measure 'Operating Cash Text' =
+			VAR v = [Operating Cash Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 7b1dece3-3a0c-45fc-97b1-8cda57b5ed46
+
+	measure 'Operating Cash Change' =
+			VAR v = [Operating Cash Now]
+			VAR b = [Operating Cash Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 175744c9-fbce-4c71-9cce-2efe1efe196b
+
+	measure 'Operating Cash Change Color' = IF(ISBLANK([Operating Cash Before]), "#8B8198", IF([Operating Cash Now] >= [Operating Cash Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 5bbb93ca-a628-4072-86c8-44ac8f006ea6
+
+	measure 'Capital Spending' = CALCULATE(SUM(Results[Amount]), Results[Line] = "Capital spending")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: e02edba2-20be-4681-afa9-c3b871785ac1
+
+	measure 'Capital Spending Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Capital Spending], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 19ba1da5-a488-4de4-a38b-6148995c6128
+
+	measure 'Capital Spending Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Capital Spending], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 8538fff4-a81f-4eb9-8e32-709ced6537fd
+
+	measure 'Capital Spending Text' =
+			VAR v = [Capital Spending Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 608d3195-7f85-4ff8-8ba8-ea77051c87c5
+
+	measure 'Capital Spending Change' =
+			VAR v = [Capital Spending Now]
+			VAR b = [Capital Spending Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 2837e6ed-d007-4f3a-8494-77e144b9f929
+
+	measure 'Capital Spending Change Color' = IF(ISBLANK([Capital Spending Before]), "#8B8198", IF([Capital Spending Now] >= [Capital Spending Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: ab1b4e95-4a35-4bfe-91da-c19f2cc65485
+
+	measure EPS = CALCULATE(SUM(Results[Amount]), Results[Line] = "Earnings per share")
+		formatString: "₦"#,0.00;"-₦"#,0.00
+		displayFolder: 1. Base
+		lineageTag: 21cdec9c-b0c0-4114-a104-33bf1d54b6bb
+
+	measure 'EPS Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([EPS], Period[Key] = k)
+		formatString: "₦"#,0.00;"-₦"#,0.00
+		displayFolder: 2. Selected period
+		lineageTag: 5a4c6e0d-ceca-4cfb-802a-7344b664e13f
+
+	measure 'EPS Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([EPS], Period[Key] = k))
+		formatString: "₦"#,0.00;"-₦"#,0.00
+		displayFolder: 2. Selected period
+		lineageTag: e274b208-402b-4e0e-b086-8fff1ca51438
+
+	measure 'Food Revenue' = CALCULATE(SUM(Segments[Amount]), Segments[Segment] = "Food", Segments[Measure] = "Revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: c11344b3-4c1b-4807-83f4-be41318afcb9
+
+	measure 'Food Revenue Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Food Revenue], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 975b5015-4230-48af-9e84-f1274a9d69bb
+
+	measure 'Food Revenue Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Food Revenue], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: c99312d8-48cf-45bb-a4ad-269672843f18
+
+	measure 'Food Revenue Text' =
+			VAR v = [Food Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 9fcaa4ec-0294-467e-8628-50579d5a11b7
+
+	measure 'Food Revenue Change' =
+			VAR v = [Food Revenue Now]
+			VAR b = [Food Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: f48d706c-c3c4-4fdb-b54b-ea01f49d9c91
+
+	measure 'Food Revenue Change Color' = IF(ISBLANK([Food Revenue Before]), "#8B8198", IF([Food Revenue Now] >= [Food Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 6983aeb2-7f52-40fe-8352-d80e4e3f6a6d
+
+	measure 'Beverage Revenue' = CALCULATE(SUM(Segments[Amount]), Segments[Segment] = "Beverages", Segments[Measure] = "Revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: ed9ba820-fd36-44f5-b2b8-a5b1099f782b
+
+	measure 'Beverage Revenue Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Beverage Revenue], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 37cb095f-8782-4a09-b1c8-14e66858b8d2
+
+	measure 'Beverage Revenue Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Beverage Revenue], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 2438098e-2612-4875-a7b1-3d21ca2bda9d
+
+	measure 'Beverage Revenue Text' =
+			VAR v = [Beverage Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 91ed30ad-7d00-463a-89f3-6dd6ed12e34c
+
+	measure 'Beverage Revenue Change' =
+			VAR v = [Beverage Revenue Now]
+			VAR b = [Beverage Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 79660a51-6de4-4449-9aa5-18816700adb7
+
+	measure 'Beverage Revenue Change Color' = IF(ISBLANK([Beverage Revenue Before]), "#8B8198", IF([Beverage Revenue Now] >= [Beverage Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 0dd9ebc6-f860-41d0-b121-bdda8923d90d
+
+	measure 'Food Result' = CALCULATE(SUM(Segments[Amount]), Segments[Segment] = "Food", Segments[Measure] = "Operating result")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 530d86ca-59b1-407d-88b8-0b8e57adc6e6
+
+	measure 'Food Result Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Food Result], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 80592bd6-262b-4e77-97e5-391acdbdf07e
+
+	measure 'Food Result Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Food Result], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 7a9ebe03-0244-4cee-a1fa-67a2ac2bd241
+
+	measure 'Food Result Text' =
+			VAR v = [Food Result Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 9f3ce2ba-c23b-426f-a756-d20a8e4707a4
+
+	measure 'Food Result Change' =
+			VAR v = [Food Result Now]
+			VAR b = [Food Result Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 271b58b8-8a1d-4c69-abe0-0560ea480bb6
+
+	measure 'Food Result Change Color' = IF(ISBLANK([Food Result Before]), "#8B8198", IF([Food Result Now] >= [Food Result Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 20c6f8ac-8b11-480c-a795-e9f1fc720880
+
+	measure 'Beverage Result' = CALCULATE(SUM(Segments[Amount]), Segments[Segment] = "Beverages", Segments[Measure] = "Operating result")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: d2515705-bc1a-4458-99f2-3d3affb3f273
+
+	measure 'Beverage Result Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Beverage Result], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 079c5a66-2ee3-43c5-a896-70c6ddfe5140
+
+	measure 'Beverage Result Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Beverage Result], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 7c82bb0a-2df2-4b39-8703-319d83becfef
+
+	measure 'Beverage Result Text' =
+			VAR v = [Beverage Result Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 87983271-1f93-4966-b4f3-92a441c07f0a
+
+	measure 'Beverage Result Change' =
+			VAR v = [Beverage Result Now]
+			VAR b = [Beverage Result Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: b2a86cab-fe8d-49c2-bb94-d623815ddbf1
+
+	measure 'Beverage Result Change Color' = IF(ISBLANK([Beverage Result Before]), "#8B8198", IF([Beverage Result Now] >= [Beverage Result Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: abed8509-c1d2-447f-851f-25fe034518f7
+
+	measure 'Country Revenue' = SUM(Countries[Amount])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 460c701b-51e1-4a80-8374-4302872f7ac4
+
+	measure Exports = CALCULATE([Country Revenue], KEEPFILTERS(Countries[Country] <> "Nigeria"))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: f24133c1-a687-404f-9982-944cbe3988b2
+
+	measure 'Exports Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Exports], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: b9312fb8-242b-45b1-9a62-a8a5caac3570
+
+	measure 'Exports Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Exports], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: c7d452fe-3e38-4e3d-b986-a7e6767a3bfc
+
+	measure 'Exports Text' =
+			VAR v = [Exports Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 16547c35-c7d6-4307-a031-004ecc10e35c
+
+	measure 'Exports Change' =
+			VAR v = [Exports Now]
+			VAR b = [Exports Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 0d7ee7fb-3e9a-4564-81ba-474e52e01826
+
+	measure 'Exports Change Color' = IF(ISBLANK([Exports Before]), "#8B8198", IF([Exports Now] >= [Exports Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 6127b875-a4f4-44d5-8fda-68861e640a42
+
+	measure Balance = SUM('Balance Sheet'[Amount])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: d113e380-18cf-4b1d-937d-59c760587f89
+
+	measure 'Balance Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Balance], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 2161bb23-8090-42b6-ae40-54c69d95ef87
+
+	measure 'Balance Before' =
+			VAR k = [Balance Prior Key]
+			RETURN IF(k <> "", CALCULATE([Balance], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 5c68e9b8-c24c-4bee-8151-bd74d2ae2448
+
+	measure Equity = CALCULATE(SUM('Balance Sheet'[Amount]), 'Balance Sheet'[Item] = "Equity")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: dd6161a8-13e1-41f0-a634-73510e3f1049
+
+	measure 'Equity Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Equity], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: ae555120-b137-4429-8f1e-22a0eae05323
+
+	measure 'Equity Before' =
+			VAR k = [Balance Prior Key]
+			RETURN IF(k <> "", CALCULATE([Equity], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: d4dab3fd-46bf-4187-a9cc-ae417966f6de
+
+	measure 'Equity Text' =
+			VAR v = [Equity Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: b05481df-62c3-45e1-ad52-d3b419db91f3
+
+	measure 'Equity Change' =
+			VAR v = [Equity Now]
+			VAR b = [Equity Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Balance Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Balance Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 2cbd77f8-52fb-4556-b968-cde101f4ff89
+
+	measure 'Equity Change Color' = IF(ISBLANK([Equity Before]), "#8B8198", IF([Equity Now] >= [Equity Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 8e06fbac-e09f-4790-9e35-37c3f6891f29
+
+	measure Borrowings = CALCULATE(SUM('Balance Sheet'[Amount]), 'Balance Sheet'[Item] = "Borrowings")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 5c28fa8f-2d93-43c5-aa9a-df78a5da6d92
+
+	measure 'Borrowings Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Borrowings], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: a6b6d8a2-8cfb-4c70-a7ea-383630fc5951
+
+	measure 'Borrowings Before' =
+			VAR k = [Balance Prior Key]
+			RETURN IF(k <> "", CALCULATE([Borrowings], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: bcc6a226-ae0a-4d32-93a0-47f089703d8c
+
+	measure 'Borrowings Text' =
+			VAR v = [Borrowings Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 04229a7e-92ee-4fa4-a10e-40c76f5cdf60
+
+	measure 'Borrowings Change' =
+			VAR v = [Borrowings Now]
+			VAR b = [Borrowings Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Balance Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Balance Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: c0e8dcde-7b0c-471d-ab2e-a04fb7be8869
+
+	measure 'Borrowings Change Color' = IF(ISBLANK([Borrowings Before]), "#8B8198", IF([Borrowings Now] >= [Borrowings Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: f11ac83b-1265-4dab-aec1-1db9c7c361e0
+
+	measure Cash = CALCULATE(SUM('Balance Sheet'[Amount]), 'Balance Sheet'[Item] = "Cash and short-term deposits")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: 27c27925-6440-448c-b8db-0d06a50030ac
+
+	measure 'Cash Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Cash], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 2e70b9af-9a40-4e3d-bad3-5929a40b10a0
+
+	measure 'Cash Before' =
+			VAR k = [Balance Prior Key]
+			RETURN IF(k <> "", CALCULATE([Cash], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: cd03443a-eff2-4d5f-aeb2-f50e7dccff2b
+
+	measure 'Cash Text' =
+			VAR v = [Cash Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 87769d6a-b2f3-47a0-84b8-85fc17369992
+
+	measure 'Cash Change' =
+			VAR v = [Cash Now]
+			VAR b = [Cash Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Balance Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Balance Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 8dfb4e22-d2b5-41fd-a4cb-1162a7dc11a5
+
+	measure 'Cash Change Color' = IF(ISBLANK([Cash Before]), "#8B8198", IF([Cash Now] >= [Cash Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 1f0001b1-4f53-4dcf-b6e2-f93593d54e12
+
+	measure Inventories = CALCULATE(SUM('Balance Sheet'[Amount]), 'Balance Sheet'[Item] = "Inventories")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 1. Base
+		lineageTag: f1f25ba3-e176-4358-88f9-1611e9f9b3ee
+
+	measure 'Inventories Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Inventories], Period[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: ec61ecf1-ba29-40e3-a9ce-a7f437096c85
+
+	measure 'Inventories Before' =
+			VAR k = [Balance Prior Key]
+			RETURN IF(k <> "", CALCULATE([Inventories], Period[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 2. Selected period
+		lineageTag: 943cea6f-0523-47af-8c68-472a4597fc25
+
+	measure 'Inventories Text' =
+			VAR v = [Inventories Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 0460816c-9187-4651-8c0b-c736373a379b
+
+	measure 'Inventories Change' =
+			VAR v = [Inventories Now]
+			VAR b = [Inventories Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Balance Prior Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Balance Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 11154fa3-35a1-4fd2-87e7-e057751f08c5
+
+	measure 'Inventories Change Color' = IF(ISBLANK([Inventories Before]), "#8B8198", IF([Inventories Now] >= [Inventories Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: 9c3823e5-ff13-4233-a581-48e2db6ca0a0
+
+	measure 'Gross Margin' = DIVIDE([Gross Profit], [Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: 54687d1f-4070-41e4-82c4-7e1066cb57df
+
+	measure 'Gross Margin Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Gross Margin], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 08ba8aaf-f46d-4f40-8ffb-176dd17c1207
+
+	measure 'Gross Margin Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Gross Margin], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 55cbb249-7b7b-497c-803f-dba196f6a128
+
+	measure 'Gross Margin Text' = IF(ISBLANK([Gross Margin Now]), "n/a", FORMAT([Gross Margin Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: 2fbadb15-0c9b-4e12-82ce-dba548d87978
+
+	measure 'Gross Margin Change' =
+			VAR d = ([Gross Margin Now] - [Gross Margin Before]) * 100
+			RETURN IF(ISBLANK([Gross Margin Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: aa436ae7-c445-480c-ae1e-820cc319140a
+
+	measure 'Gross Margin Change Color' = IF(ISBLANK([Gross Margin Before]), "#8B8198", IF([Gross Margin Now] >= [Gross Margin Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 806835ae-8af7-4cbc-a230-03a0aa75c568
+
+	measure 'Operating Margin' = DIVIDE([Operating Profit], [Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: 68f08bce-4798-4c9a-b368-6fd3518571f3
+
+	measure 'Operating Margin Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Operating Margin], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 6aee8b71-f7c9-4067-9fe1-da1407f689df
+
+	measure 'Operating Margin Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Operating Margin], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 41c358fa-ca11-40c6-b653-9c4f834197ef
+
+	measure 'Operating Margin Text' = IF(ISBLANK([Operating Margin Now]), "n/a", FORMAT([Operating Margin Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: fe65ab47-00a0-47e3-8d74-4684aeab3615
+
+	measure 'Operating Margin Change' =
+			VAR d = ([Operating Margin Now] - [Operating Margin Before]) * 100
+			RETURN IF(ISBLANK([Operating Margin Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: d405693c-5358-4cbf-8255-cc7820dfe543
+
+	measure 'Operating Margin Change Color' = IF(ISBLANK([Operating Margin Before]), "#8B8198", IF([Operating Margin Now] >= [Operating Margin Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: c8b25337-c1ac-4106-ab6a-56d0729964e9
+
+	measure 'Net Margin' = DIVIDE([Profit after Tax], [Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: 8e16ad68-eef5-4cbb-8d06-886d9222c8d6
+
+	measure 'Net Margin Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Net Margin], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: b10ff3d9-b4ba-4786-81d2-d9181a9d35b4
+
+	measure 'Net Margin Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Net Margin], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 6d5cc208-5cca-4c9e-9f54-c32d2d99f9ce
+
+	measure 'Net Margin Text' = IF(ISBLANK([Net Margin Now]), "n/a", FORMAT([Net Margin Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: 597ab86d-deaa-4221-8564-7402c223fa3a
+
+	measure 'Net Margin Change' =
+			VAR d = ([Net Margin Now] - [Net Margin Before]) * 100
+			RETURN IF(ISBLANK([Net Margin Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 56421e05-c796-4da7-81eb-22818c5ce2fb
+
+	measure 'Net Margin Change Color' = IF(ISBLANK([Net Margin Before]), "#8B8198", IF([Net Margin Now] >= [Net Margin Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 345b39ef-38bd-4b23-8b22-e6f5f0bb1b4a
+
+	measure 'Food Margin' = DIVIDE([Food Result], [Food Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: 8badd41e-e58e-4db4-b5ed-4e26f24aef9f
+
+	measure 'Food Margin Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Food Margin], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: b74b9c3c-b103-4f9d-8b02-f6137d9a4720
+
+	measure 'Food Margin Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Food Margin], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: e694e2cc-4428-4bf8-8831-a90d09bdf64d
+
+	measure 'Food Margin Text' = IF(ISBLANK([Food Margin Now]), "n/a", FORMAT([Food Margin Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: 81eb2cbf-7a46-456f-920f-91d711160b13
+
+	measure 'Food Margin Change' =
+			VAR d = ([Food Margin Now] - [Food Margin Before]) * 100
+			RETURN IF(ISBLANK([Food Margin Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 59dce90e-7083-468f-b334-013641c75fb5
+
+	measure 'Food Margin Change Color' = IF(ISBLANK([Food Margin Before]), "#8B8198", IF([Food Margin Now] >= [Food Margin Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 89a669d5-7fe8-4f3f-bce2-18449e8c4504
+
+	measure 'Beverage Margin' = DIVIDE([Beverage Result], [Beverage Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: c9f45b18-12f8-427e-a83c-2471fe282bdb
+
+	measure 'Beverage Margin Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Beverage Margin], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: c79210f2-4b38-4a38-ae20-10dd383b644a
+
+	measure 'Beverage Margin Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Beverage Margin], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 3a4e8c58-39ff-45b6-87f8-870cd6b5d5d5
+
+	measure 'Beverage Margin Text' = IF(ISBLANK([Beverage Margin Now]), "n/a", FORMAT([Beverage Margin Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: d30c7244-f17d-4b2c-9245-97495f5aeb95
+
+	measure 'Beverage Margin Change' =
+			VAR d = ([Beverage Margin Now] - [Beverage Margin Before]) * 100
+			RETURN IF(ISBLANK([Beverage Margin Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 6984e278-fc83-4f3a-92c6-69c10b8d06fd
+
+	measure 'Beverage Margin Change Color' = IF(ISBLANK([Beverage Margin Before]), "#8B8198", IF([Beverage Margin Now] >= [Beverage Margin Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 43e43aad-5f4d-46ff-80a9-18d7304e9ade
+
+	measure 'Food Share' = DIVIDE([Food Revenue], [Revenue])
+		formatString: 0.0%
+		displayFolder: 1. Base
+		lineageTag: a8de4f86-0f42-47df-9c80-60253404ac68
+
+	measure 'Food Share Now' =
+			VAR k = [Selected Key]
+			RETURN CALCULATE([Food Share], Period[Key] = k)
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: 867af4e0-430a-4cb8-aba9-9a68c3cf0b0e
+
+	measure 'Food Share Before' =
+			VAR k = [Prior Key]
+			RETURN IF(k <> "", CALCULATE([Food Share], Period[Key] = k))
+		formatString: 0.0%
+		displayFolder: 2. Selected period
+		lineageTag: dc9d2c6e-45f8-4924-b27a-4d73f2dfa4b6
+
+	measure 'Food Share Text' = IF(ISBLANK([Food Share Now]), "n/a", FORMAT([Food Share Now], "0.0%"))
+		displayFolder: 4. Labels
+		lineageTag: c91cbd57-f6de-4e0b-826c-ae3aef2c8eea
+
+	measure 'Food Share Change' =
+			VAR d = ([Food Share Now] - [Food Share Before]) * 100
+			RETURN IF(ISBLANK([Food Share Before]), "No earlier period", FORMAT(d, "▲ 0.0;▼ 0.0;0.0") & " points vs " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: c26b8cb0-6bff-4ee5-9db5-9c59356d5584
+
+	measure 'Food Share Change Color' = IF(ISBLANK([Food Share Before]), "#8B8198", IF([Food Share Now] >= [Food Share Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 14ad02d3-4e35-483e-bf56-6a68e5f0d337
+
+	measure 'Q Revenue' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: ce2ba5b2-30db-4035-91b5-a3e5ea31f633
+
+	measure 'Q Revenue Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Revenue], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 160f6638-ccb1-4d7f-919b-0d36d4025bbd
+
+	measure 'Q Revenue Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Revenue], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 227b5593-3128-46f3-83d4-95cdab085a1f
+
+	measure 'Q Revenue Text' =
+			VAR v = [Q Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 00c598f3-264c-47bc-9a36-2940dcb139eb
+
+	measure 'Q Revenue Change' =
+			VAR v = [Q Revenue Now]
+			VAR b = [Q Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 5f3ad389-ac37-477a-afd8-6a0d14ffd39e
+
+	measure 'Q Revenue Change Color' = IF(ISBLANK([Q Revenue Before]), "#8B8198", IF([Q Revenue Now] >= [Q Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 1cf0f304-7982-45a6-adb1-bd46b4d9437f
+
+	measure 'Q Gross Profit' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Gross profit")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 2e55c7fb-4c04-4590-9942-0c3b4bfc39c0
+
+	measure 'Q Gross Profit Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Gross Profit], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: d5de51ab-3658-4412-b8d1-94c82766d701
+
+	measure 'Q Gross Profit Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Gross Profit], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: c73e3430-c0ad-4663-b452-1177259fd0af
+
+	measure 'Q Gross Profit Text' =
+			VAR v = [Q Gross Profit Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 2bc99f7c-62e4-4a00-9804-66b96d8951ab
+
+	measure 'Q Gross Profit Change' =
+			VAR v = [Q Gross Profit Now]
+			VAR b = [Q Gross Profit Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 7d255070-d800-45d4-81a7-598d566a6129
+
+	measure 'Q Gross Profit Change Color' = IF(ISBLANK([Q Gross Profit Before]), "#8B8198", IF([Q Gross Profit Now] >= [Q Gross Profit Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 7d64ce54-dea2-42a8-8718-0c650354796f
+
+	measure 'Q Operating Profit' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Operating profit")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: c406282f-e4f5-422a-9e1d-49a60e48120c
+
+	measure 'Q Operating Profit Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Operating Profit], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 1bfc7b9c-663e-41be-aa8a-950dd4ee259e
+
+	measure 'Q Operating Profit Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Operating Profit], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 3f44a07c-4724-4145-9eaa-82b545533453
+
+	measure 'Q Operating Profit Text' =
+			VAR v = [Q Operating Profit Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 97311c77-39c5-4ee5-a831-b330fd210389
+
+	measure 'Q Operating Profit Change' =
+			VAR v = [Q Operating Profit Now]
+			VAR b = [Q Operating Profit Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 718d9283-e9c9-4459-b21c-b44cbbacc027
+
+	measure 'Q Operating Profit Change Color' = IF(ISBLANK([Q Operating Profit Before]), "#8B8198", IF([Q Operating Profit Now] >= [Q Operating Profit Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: eaac32a7-aaa6-4bea-a578-3f736f0c5f18
+
+	measure 'Q Net Finance Cost' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Net finance cost")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 10bf8f46-9e97-4b49-a5c5-a683a44d90bd
+
+	measure 'Q Net Finance Cost Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Net Finance Cost], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 4da70e12-80c4-48cf-b67a-827b9159c36b
+
+	measure 'Q Net Finance Cost Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Net Finance Cost], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 9fed776e-daae-45ff-b0c4-1f70fdeb6942
+
+	measure 'Q Net Finance Cost Text' =
+			VAR v = [Q Net Finance Cost Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 5a3b6970-ee7c-43c9-8ea7-9776dbda38f1
+
+	measure 'Q Net Finance Cost Change' =
+			VAR v = [Q Net Finance Cost Now]
+			VAR b = [Q Net Finance Cost Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 621d760d-2c15-48b9-8187-0c9d4fd753e0
+
+	measure 'Q Net Finance Cost Change Color' = IF(ISBLANK([Q Net Finance Cost Before]), "#8B8198", IF([Q Net Finance Cost Now] >= [Q Net Finance Cost Before], "#B4560E", "#8A14E8"))
+		displayFolder: 4. Labels
+		lineageTag: 4ee199b5-3e5b-486b-bfe6-1280edd494f8
+
+	measure 'Q Profit after Tax' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Profit after tax")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: c8f7c799-b19f-4c30-a4f9-c96cdeb6181c
+
+	measure 'Q Profit after Tax Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Profit after Tax], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: d5295110-60c5-4f8b-8064-5cf47e49c138
+
+	measure 'Q Profit after Tax Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Profit after Tax], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: eae34242-fd8f-494a-9423-060c47b660b9
+
+	measure 'Q Profit after Tax Text' =
+			VAR v = [Q Profit after Tax Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 781459ad-c0b3-48c6-b2d9-8f34dbf97980
+
+	measure 'Q Profit after Tax Change' =
+			VAR v = [Q Profit after Tax Now]
+			VAR b = [Q Profit after Tax Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 4805da32-bc6f-457f-9e6c-ecf5ec5b336b
+
+	measure 'Q Profit after Tax Change Color' = IF(ISBLANK([Q Profit after Tax Before]), "#8B8198", IF([Q Profit after Tax Now] >= [Q Profit after Tax Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: ae101692-f0f3-4f09-b5d1-3c928316f657
+
+	measure 'Q Food Revenue' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Food revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: c7b94c10-bb1f-4c31-8225-e0562400a5ef
+
+	measure 'Q Food Revenue Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Food Revenue], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: b52d3c2d-bb7a-496d-beb1-0a80c221781f
+
+	measure 'Q Food Revenue Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Food Revenue], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 3d05b7d6-9755-4855-a430-43dfe1d0727a
+
+	measure 'Q Food Revenue Text' =
+			VAR v = [Q Food Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: f143c853-7df6-4711-9e92-c469a72368d5
+
+	measure 'Q Food Revenue Change' =
+			VAR v = [Q Food Revenue Now]
+			VAR b = [Q Food Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: f1309cca-fa74-4154-acd0-3c68a0b2b5b5
+
+	measure 'Q Food Revenue Change Color' = IF(ISBLANK([Q Food Revenue Before]), "#8B8198", IF([Q Food Revenue Now] >= [Q Food Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 4a1ade16-9fc7-40ba-92e1-44bb93b4f445
+
+	measure 'Q Beverage Revenue' = CALCULATE(SUM('Quarterly Results'[Amount]), 'Quarterly Results'[Line] = "Beverage revenue")
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: a63acb42-8ed7-4d0b-a735-ac9578663253
+
+	measure 'Q Beverage Revenue Now' =
+			VAR k = [Selected Quarter Key]
+			RETURN CALCULATE([Q Beverage Revenue], Quarters[Key] = k)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 320d6da7-b554-4890-9eca-cf98b870b3d5
+
+	measure 'Q Beverage Revenue Before' =
+			VAR k = [Prior Quarter Key]
+			RETURN IF(k <> "", CALCULATE([Q Beverage Revenue], Quarters[Key] = k))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 5. Quarters
+		lineageTag: 89929156-97ac-494a-97cb-9758a0bb6d2d
+
+	measure 'Q Beverage Revenue Text' =
+			VAR v = [Q Beverage Revenue Now]
+			RETURN IF(ISBLANK(v), "n/a", IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v) / 1e9, "#,0.0") & "bn")
+		displayFolder: 4. Labels
+		lineageTag: 89d60439-0931-4262-8dac-d9be5697b022
+
+	measure 'Q Beverage Revenue Change' =
+			VAR v = [Q Beverage Revenue Now]
+			VAR b = [Q Beverage Revenue Before]
+			RETURN SWITCH(TRUE(),
+			    ISBLANK(b), "No earlier period",
+			    b <= 0 || v < 0 || v > 4 * b, "was " & IF(b < 0, "-", "") & "₦" & FORMAT(ABS(b) / 1e9, "#,0.0") & "bn" & " in " & [Prior Quarter Name],
+			    FORMAT(DIVIDE(v - b, b), "▲ 0.0%;▼ 0.0%;0.0%") & " vs " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 2764680b-5d3a-4e37-a9a3-a373cb91e289
+
+	measure 'Q Beverage Revenue Change Color' = IF(ISBLANK([Q Beverage Revenue Before]), "#8B8198", IF([Q Beverage Revenue Now] >= [Q Beverage Revenue Before], "#8A14E8", "#B4560E"))
+		displayFolder: 4. Labels
+		lineageTag: 98061c70-8ce0-49cf-add7-aa1d23ea3146
+
+	measure 'Q Gross Margin' = DIVIDE([Q Gross Profit], [Q Revenue])
+		formatString: 0.0%
+		displayFolder: 5. Quarters
+		lineageTag: 148e81b3-baa3-451d-ab86-8494f5cadbe2
+
+	measure 'Q Operating Margin' = DIVIDE([Q Operating Profit], [Q Revenue])
+		formatString: 0.0%
+		displayFolder: 5. Quarters
+		lineageTag: 937cbad9-f012-402a-b880-0e3f615d2c95
+
+	measure 'Q Revenue Growth' =
+			VAR o = MAX(Quarters[Order])
+			VAR b = CALCULATE([Q Revenue], REMOVEFILTERS(Quarters), Quarters[Order] = o - 4)
+			RETURN IF(HASONEVALUE(Quarters[Key]) && NOT ISBLANK(b) && NOT ISBLANK([Q Revenue]), DIVIDE([Q Revenue] - b, b))
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: 5. Quarters
+		lineageTag: 7a059f66-4be3-4df5-8463-775f2739a334
+
+	measure 'Is Chosen' = HASONEVALUE(Period[Key]) && MAX(Period[Key]) = [Selected Key]
+		displayFolder: 3. Charts
+		lineageTag: 0d3811d0-4cfb-4f03-b4c5-374bc7df363f
+
+	measure 'Is Chosen Quarter' = HASONEVALUE(Quarters[Key]) && MAX(Quarters[Key]) = [Selected Quarter Key]
+		displayFolder: 3. Charts
+		lineageTag: 85cbaaf1-ca81-4e9c-929c-235d9d361c8a
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Revenue Line' = IF(MAX(Period[Full Year]) = 1, [Revenue])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 17970344-bed3-49b6-b9ad-d25de05f551b
+
+	measure 'Revenue Dot' = IF([Is Chosen], [Revenue Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: af9109bf-ab1f-448a-8593-37fd8f944f84
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Gross Profit Line' = IF(MAX(Period[Full Year]) = 1, [Gross Profit])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 936bca09-cffd-4e57-b5a5-859fee27596c
+
+	measure 'Gross Profit Dot' = IF([Is Chosen], [Gross Profit Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 7109341a-001f-40be-9c1c-5974ac922de0
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Operating Profit Line' = IF(MAX(Period[Full Year]) = 1, [Operating Profit])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: ec38d28f-f257-4dab-a31d-250629c235a4
+
+	measure 'Operating Profit Dot' = IF([Is Chosen], [Operating Profit Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 5665c6bd-95b3-48a1-b064-49eb3a5a639f
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Profit after Tax Line' = IF(MAX(Period[Full Year]) = 1, [Profit after Tax])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: eb30d9d3-99f3-454c-9d69-8f042e9581fe
+
+	measure 'Profit after Tax Dot' = IF([Is Chosen], [Profit after Tax Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: cd04736c-600c-48a5-b8c9-ee227dea7c3e
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Cost of Sales Line' = IF(MAX(Period[Full Year]) = 1, [Cost of Sales])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: dc9915f3-dc7a-45d1-9b72-3c00b0036e9d
+
+	measure 'Cost of Sales Dot' = IF([Is Chosen], [Cost of Sales Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: b453ed16-a08d-442f-a634-d92038267afb
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Marketing Line' = IF(MAX(Period[Full Year]) = 1, [Marketing])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 08adf396-ddf0-40f9-831e-e9caecb5f0f6
+
+	measure 'Marketing Dot' = IF([Is Chosen], [Marketing Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: cf65a72a-3fe0-47e5-9f48-8bbc3b199a27
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Administration Line' = IF(MAX(Period[Full Year]) = 1, [Administration])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 6a106583-a89c-4a3c-9c6f-5012fbbf5eaa
+
+	measure 'Administration Dot' = IF([Is Chosen], [Administration Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: c79e799a-dfdc-4c09-b3e0-a67dcddaf515
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Net Finance Cost Line' = IF(MAX(Period[Full Year]) = 1, [Net Finance Cost])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: af341bee-a5ee-4e36-be69-892d707b10c3
+
+	measure 'Net Finance Cost Dot' = IF([Is Chosen], [Net Finance Cost Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 6a585101-1e93-4596-acdf-319783c178ee
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Food Revenue Line' = IF(MAX(Period[Full Year]) = 1, [Food Revenue])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 7c4a2f9b-0b47-44ae-bc98-44ad292ea808
+
+	measure 'Food Revenue Dot' = IF([Is Chosen], [Food Revenue Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: b5d92341-2f93-49c4-b56f-1dc3ce77b758
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Food Margin Line' = IF(MAX(Period[Full Year]) = 1, [Food Margin])
+		formatString: 0.0%
+		displayFolder: 3. Charts
+		lineageTag: 2c493572-1e33-4467-953d-809fd5f3c5ac
+
+	measure 'Food Margin Dot' = IF([Is Chosen], [Food Margin Line])
+		formatString: 0.0%
+		displayFolder: 3. Charts
+		lineageTag: da38e027-aba8-49b7-9865-04abb0bee7e0
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Beverage Revenue Line' = IF(MAX(Period[Full Year]) = 1, [Beverage Revenue])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 7f10ae47-c21b-411e-8cf8-2656845c77a9
+
+	measure 'Beverage Revenue Dot' = IF([Is Chosen], [Beverage Revenue Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 162a77b3-3471-4464-b684-624c32d093d6
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Beverage Margin Line' = IF(MAX(Period[Full Year]) = 1, [Beverage Margin])
+		formatString: 0.0%
+		displayFolder: 3. Charts
+		lineageTag: e0906e6a-b3b0-44ce-b633-c2d2429d033d
+
+	measure 'Beverage Margin Dot' = IF([Is Chosen], [Beverage Margin Line])
+		formatString: 0.0%
+		displayFolder: 3. Charts
+		lineageTag: 0a4b9401-ca91-4b45-9862-f79bfe52e3be
+
+	/// Full years only, so a nine-month figure never looks like a fall
+	measure 'Operating Cash Line' = IF(MAX(Period[Full Year]) = 1, [Operating Cash])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: d044cab5-bb65-492b-8912-d661fe033f40
+
+	measure 'Operating Cash Dot' = IF([Is Chosen], [Operating Cash Line])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 61af1ca5-ba9b-47c7-8aab-6af06ecba4b8
+
+	measure 'Equity Dot' = IF([Is Chosen], [Equity])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 512e242e-cafc-437a-add2-d33f7a45b4fc
+
+	measure 'Borrowings Dot' = IF([Is Chosen], [Borrowings])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: fe126839-2c26-4505-b6ba-2470d8133c10
+
+	measure 'Cash Dot' = IF([Is Chosen], [Cash])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 95956392-42ec-4f4c-931a-b248c7f478f0
+
+	measure 'Q Revenue Dot' = IF([Is Chosen Quarter], [Q Revenue])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: af674ec7-f9dd-48f1-afa7-ebd164d39ebc
+
+	measure 'Q Gross Profit Dot' = IF([Is Chosen Quarter], [Q Gross Profit])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 26a01d59-cf49-4822-9845-68e2ae249cb2
+
+	measure 'Q Operating Profit Dot' = IF([Is Chosen Quarter], [Q Operating Profit])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 2afcf986-7426-4f0d-9266-6609dd845b27
+
+	measure 'Q Profit after Tax Dot' = IF([Is Chosen Quarter], [Q Profit after Tax])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: d722f1ca-5980-418a-8eca-b6731ccd3a16
+
+	measure 'Revenue Color' = IF([Is Chosen], "#8A14E8", "#CDBBE3")
+		displayFolder: 3. Charts
+		lineageTag: 74ec1288-a248-4ea2-8db8-72cad28fef44
+
+	measure 'Profit Color' = IF([Is Chosen], IF([Profit after Tax] < 0, "#B4560E", "#8A14E8"), IF([Profit after Tax] < 0, "#F3CFAF", "#CDBBE3"))
+		displayFolder: 3. Charts
+		lineageTag: 71c0ab69-9cf7-4f6f-a424-6a2aeb83ed00
+
+	measure 'Equity Color' = IF([Is Chosen], IF([Equity] < 0, "#B4560E", "#8A14E8"), IF([Equity] < 0, "#F3CFAF", "#CDBBE3"))
+		displayFolder: 3. Charts
+		lineageTag: 759189a9-159a-447d-bae8-bd8493205f48
+
+	measure 'Quarter Color' = IF([Is Chosen Quarter], "#8A14E8", "#CDBBE3")
+		displayFolder: 3. Charts
+		lineageTag: 198004a3-31c9-44dd-bd97-cc4c0c58cd35
+
+	measure 'Quarter Finance Color' = IF([Is Chosen Quarter], "#F08A2C", "#F3CFAF")
+		displayFolder: 3. Charts
+		lineageTag: f7926320-82f3-4a2e-a8e5-7ad132d593eb
+
+	measure 'Step Value' =
+			SWITCH(SELECTEDVALUE('Profit Steps'[Order]),
+			    1, [Revenue Now],
+			    2, -[Cost of Sales Now],
+			    3, -[Marketing Now],
+			    4, [Other Income Now] - [Administration Now] - [Impairment Now],
+			    5, -[Net Finance Cost Now],
+			    6, -[Income Tax Now],
+			    [Profit after Tax Now])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 3436deae-1b78-47cb-bcc7-305bd216b9f1
+
+	measure 'Country Now' =
+			VAR k = [Selected Key]
+			VAR v = CALCULATE([Exports], KEEPFILTERS(Period[Key] = k))
+			RETURN IF(v > 0, v)
+		formatString: """₦""#,0,,,.00""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 09315f72-0c42-4d05-8a39-25f29758f8ed
+
+	measure 'Cost Item Now' =
+			VAR k = [Selected Key]
+			VAR v = CALCULATE(SUM('Cost Detail'[Amount]), Period[Key] = k)
+			RETURN IF(v > 0, v)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: b9617501-1732-48d8-88b2-6a48a436f8bb
+
+	measure 'Cost Item Before' =
+			VAR k = [Prior Key]
+			VAR v = CALCULATE(SUM('Cost Detail'[Amount]), Period[Key] = k)
+			RETURN IF(v > 0, v)
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 71328d3b-a983-467f-a862-5f6c3d0c3156
+
+	measure 'Cost Item Change' = IF(NOT ISBLANK([Cost Item Now]) && NOT ISBLANK([Cost Item Before]), DIVIDE([Cost Item Now] - [Cost Item Before], [Cost Item Before]))
+		formatString: ▲ 0.0%;▼ 0.0%;0.0%
+		displayFolder: 3. Charts
+		lineageTag: fb0a9db7-a96b-476a-a4fc-8b8956ef84d7
+
+	measure 'Cost Item Share' = DIVIDE([Cost Item Now], [Revenue Now])
+		formatString: 0.0%
+		displayFolder: 3. Charts
+		lineageTag: d3c14303-9916-464a-b352-b852d10bd453
+
+	measure 'Cost Item Bar' = IF(HASONEVALUE('Cost Detail'[Item]), [Cost Item Now])
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: 54f5be31-a53a-4cef-badb-05428b5edd74
+
+	measure 'Marketing Item Now' = CALCULATE([Cost Item Now], KEEPFILTERS('Cost Detail'[Group] = "Marketing and distribution"))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: d6e723d2-3b2a-45d8-8226-a08bb3f997a2
+
+	measure 'Sales Cost Item Now' = CALCULATE([Cost Item Now], KEEPFILTERS('Cost Detail'[Group] = "Cost of sales"))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 3. Charts
+		lineageTag: f69a398f-48ce-4770-a8a0-a16ea3b75083
+
+	measure 'Statement Now' =
+			VAR l = SELECTEDVALUE(IncomeStatement[Line])
+			VAR k = [Selected Key]
+			VAR v = CALCULATE(SUM(Results[Amount]), Results[Line] = l, Period[Key] = k)
+			RETURN IF(NOT ISBLANK(v), v * SELECTEDVALUE(IncomeStatement[Sign]))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 6. Income statement
+		lineageTag: 612c5e22-aa4c-4d2b-b716-52b576e636ec
+
+	measure 'Statement Before' =
+			VAR l = SELECTEDVALUE(IncomeStatement[Line])
+			VAR k = [Prior Key]
+			VAR v = CALCULATE(SUM(Results[Amount]), Results[Line] = l, Period[Key] = k)
+			RETURN IF(NOT ISBLANK(v), v * SELECTEDVALUE(IncomeStatement[Sign]))
+		formatString: """₦""#,0,,,.0""bn"";""-₦""#,0,,,.0""bn"";""₦""0""bn"""
+		displayFolder: 6. Income statement
+		lineageTag: f53133cd-b05a-4964-89ff-df8a66ed429e
+
+	measure 'Statement Change' =
+			VAR a = [Statement Now]
+			VAR b = [Statement Before]
+			RETURN IF(ISBLANK(b) || b = 0 || SIGN(a) <> SIGN(b) || (a < 0 && SELECTEDVALUE(IncomeStatement[Sign]) = 1), "–", FORMAT(DIVIDE(a - b, b), "▲ 0.0%;▼ 0.0%;0.0%"))
+		displayFolder: 6. Income statement
+		lineageTag: d0d8bbf8-c7f1-47c3-8643-ce8fc4f75df2
+
+	measure 'Statement Share' = DIVIDE([Statement Now], [Revenue Now])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 6. Income statement
+		lineageTag: 398a19fb-b666-410e-b1c5-cc9fac06cee3
+
+	measure 'Balance Change' =
+			VAR a = [Balance Now]
+			VAR b = [Balance Before]
+			RETURN IF(ISBLANK(b) || b <= 0 || a <= 0, "–", FORMAT(DIVIDE(a - b, b), "▲ 0.0%;▼ 0.0%;0.0%"))
+		displayFolder: 6. Income statement
+		lineageTag: fcdca9fd-0e16-466a-9a84-efad8aab6b84
+
+	measure 'Gross Profit Note' = FORMAT(DIVIDE([Gross Profit Now], [Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 4886dfd9-e819-4879-b51c-f09b9aae34ec
+
+	measure 'Operating Profit Note' = FORMAT(DIVIDE([Operating Profit Now], [Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 4b073e1b-25f2-450f-a7fc-7227c83fe842
+
+	measure 'Profit after Tax Note' = FORMAT(DIVIDE([Profit after Tax Now], [Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 9364aeb0-6a48-4cc0-922a-053d11d43c1d
+
+	measure 'Cost of Sales Note' = FORMAT(DIVIDE([Cost of Sales Now], [Revenue Now]), "0.0%") & " of revenue"
+		displayFolder: 4. Labels
+		lineageTag: 5ecacf2c-282d-49ab-b4e0-3677317468cb
+
+	measure 'Marketing Note' = FORMAT(DIVIDE([Marketing Now], [Revenue Now]), "0.0%") & " of revenue"
+		displayFolder: 4. Labels
+		lineageTag: 0c8b0617-0a7f-44e3-9284-1090492d3fe7
+
+	measure 'Administration Note' = FORMAT(DIVIDE([Administration Now], [Revenue Now]), "0.0%") & " of revenue"
+		displayFolder: 4. Labels
+		lineageTag: a8081c53-d203-4459-bbe2-9e530a6a61cc
+
+	measure 'Net Finance Cost Note' = FORMAT(DIVIDE([Net Finance Cost Now], [Revenue Now]), "0.0%") & " of revenue"
+		displayFolder: 4. Labels
+		lineageTag: eaad626b-bc56-4c7f-acd7-2a033e7490a1
+
+	measure 'Q Gross Profit Note' = FORMAT(DIVIDE([Q Gross Profit Now], [Q Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 90565bc9-6f2d-4760-ad07-0bfe61d2dab0
+
+	measure 'Q Operating Profit Note' = FORMAT(DIVIDE([Q Operating Profit Now], [Q Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 6a0f55bf-afa4-4613-b672-91316d1e670c
+
+	measure 'Q Profit after Tax Note' = FORMAT(DIVIDE([Q Profit after Tax Now], [Q Revenue Now]), "0.0%;-0.0%") & " margin"
+		displayFolder: 4. Labels
+		lineageTag: 4dbe7714-0510-44a8-804c-162ff27176a4
+
+	measure 'Food Revenue Note' = FORMAT([Food Share Now], "0.0%") & " of total"
+		displayFolder: 4. Labels
+		lineageTag: 50956870-93f7-4769-81f9-980b6f555d16
+
+	measure 'Beverage Revenue Note' = FORMAT(1 - [Food Share Now], "0.0%") & " of total"
+		displayFolder: 4. Labels
+		lineageTag: 900c1bdc-4267-4427-b3c3-cde7c55bb700
+
+	measure 'Food Margin Note' = [Food Result Text] & " result"
+		displayFolder: 4. Labels
+		lineageTag: dea05eb0-4244-413e-8604-f4a02cc602e4
+
+	measure 'Beverage Margin Note' = [Beverage Result Text] & " result"
+		displayFolder: 4. Labels
+		lineageTag: 7be7fedd-6aaa-4fc0-b74a-c8a2e7e80d5d
+
+	measure 'Revenue Note' = "EPS " & [EPS Text]
+		displayFolder: 4. Labels
+		lineageTag: d9386372-1357-4502-9a28-2785533d0011
+
+	measure 'Q Revenue Note' = [Quarter Name]
+		displayFolder: 4. Labels
+		lineageTag: 0380ff3f-ee5f-48bc-8825-46a4a457bfe3
+
+	measure 'EPS Text' =
+			VAR v = [EPS Now]
+			RETURN IF(v < 0, "-", "") & "₦" & FORMAT(ABS(v), "#,0.00")
+		displayFolder: 4. Labels
+		lineageTag: 4d4ec60e-4eb2-40d2-8888-3f4f31351c6d
+
+	measure 'Equity Note' = [Balance Name]
+		displayFolder: 4. Labels
+		lineageTag: 86e7d24e-543e-40ac-a2e3-0eac5da828a6
+
+	measure 'Borrowings Note' = [Balance Name]
+		displayFolder: 4. Labels
+		lineageTag: 347eea1c-d47a-4f8c-b714-c64c36b985d7
+
+	measure 'Cash Note' = [Balance Name]
+		displayFolder: 4. Labels
+		lineageTag: da6c7779-8fdc-4faf-ba99-cfd81a2c40a0
+
+	measure 'Balance Note' = [Balance Name]
+		displayFolder: 4. Labels
+		lineageTag: df8220ef-ed2f-47b2-b10c-c1cfa6d793ca
+
+	measure 'Operating Cash Note' = [Selected Name]
+		displayFolder: 4. Labels
+		lineageTag: 9d84082c-99c2-4bf7-850e-43a1b2c64256
+
+	measure 'Period Title' = [Selected Name] & IF([Prior Name] = "", "", " compared with " & [Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 7e8e392a-22b5-4fe4-9ddf-04281d3607e9
+
+	measure 'Quarter Title' = [Quarter Name] & IF([Prior Quarter Name] = "", "", " compared with " & [Prior Quarter Name])
+		displayFolder: 4. Labels
+		lineageTag: 07d9766d-e1d7-45f9-8164-10e7a3c74229
+
+	measure 'Balance Title' = [Balance Name] & IF([Balance Prior Name] = "", "", " compared with " & [Balance Prior Name])
+		displayFolder: 4. Labels
+		lineageTag: 6b570166-b30f-412b-bd09-72ddb83b9db4
+
+	measure 'Basis Note' = IF([Selected Key] = "9M2026", "Nine months, unaudited", "Full year, audited")
+		displayFolder: 4. Labels
+		lineageTag: b99a3893-b412-4af5-bc6a-e297c016dbb1
+
+	measure 'Year Subtitle' = "Full years, then January to September (9M)"
+		displayFolder: 4. Labels
+		lineageTag: 9a65323a-04da-4368-b618-0b596a26a74c
+
+	measure 'Balance Subtitle' = "At 31 December, then 30 September 2026"
+		displayFolder: 4. Labels
+		lineageTag: 948d1a00-9c20-412e-9bd5-b003d8d6ffbe
+
+	measure 'Quarter Subtitle' = "Q1 2024 to Q3 2026"
+		displayFolder: 4. Labels
+		lineageTag: 9441f51c-6b20-4028-a1f6-231caa8d793d
+
+	measure 'Margin Subtitle' = "Share of revenue kept at each stage"
+		displayFolder: 4. Labels
+		lineageTag: fe9bd914-aed9-4009-88e2-25b9416ed74d
+
+	measure 'Period Subtitle' = [Selected Name]
+		displayFolder: 4. Labels
+		lineageTag: 3e811520-575c-485f-962a-f4bff714277b
+
+	measure 'Steps Subtitle' = [Selected Name] & ". Total = profit after tax"
+		displayFolder: 4. Labels
+		lineageTag: 2b17d823-75c0-44e9-8c4f-87ab6c661426
+
+	measure 'Cost Detail Subtitle' = IF(ISBLANK([Cost Item Now]), "Not published in this layout before 2024", IF([Selected Key] = "FY2024", "2024. No 2023 breakdown to compare", [Period Title]))
+		displayFolder: 4. Labels
+		lineageTag: 163c3850-7dc4-4872-942b-28863f0f1f26
+
+	measure 'Abroad Subtitle' = [Selected Name] & ": " & FORMAT(DIVIDE([Exports Now], [Revenue Now]), "0.0%") & " of revenue"
+		displayFolder: 4. Labels
+		lineageTag: 5a106023-381c-4183-8c5d-97323c233c98
+
+	measure 'Cash Use Subtitle' = "Cash earned against money spent on equipment"
+		displayFolder: 4. Labels
+		lineageTag: 8d912bbc-15d2-46de-9def-26a01bb4a565
+
+	measure 'Debt Subtitle' = "Loans owed against money in the bank"
+		displayFolder: 4. Labels
+		lineageTag: f19cb3ee-7a1c-4a3c-bec6-7d74b8eddc09
+
+	measure 'Sources Notes' = "Five things worth knowing"
+		displayFolder: 4. Labels
+		lineageTag: 8278e311-3f57-469d-b087-9daef4b787bd
+
+	measure 'Sources Subtitle' = "Click a link icon to open the filing"
+		displayFolder: 4. Labels
+		lineageTag: a3c18950-9671-4f39-8d62-aa8f0e8f3e70
+
+	column Column
+		dataType: int64
+		isHidden
+		lineageTag: 0f47167b-589a-43c7-9897-e3f23550585d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Column]
+
+	partition Dax_House = calculated
+		mode: import
+		source = ROW("Column", BLANK())
+

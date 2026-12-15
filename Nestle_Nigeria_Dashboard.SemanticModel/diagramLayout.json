@@ -1,0 +1,190 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1425.0677123933513,
+            "y": 231.88503005929385
+          },
+          "nodeIndex": "Dax_House",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 420.87927519664214,
+            "y": 561.77006011858771
+          },
+          "nodeIndex": "Balance Sheet",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 367.01576298398396
+          },
+          "nodeIndex": "Cost Detail",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 109.79066918120333,
+            "y": 13.700741252569514
+          },
+          "nodeIndex": "Countries",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1709.0677123933513,
+            "y": 305.88503005929385
+          },
+          "nodeIndex": "IncomeStatement",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 337.065533839016,
+            "y": 218.13330228278494
+          },
+          "nodeIndex": "Period",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1993.0677123933513,
+            "y": 233.88503005929385
+          },
+          "nodeIndex": "Period Picker",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2277.067712393351,
+            "y": 317.88503005929385
+          },
+          "nodeIndex": "Profit Steps",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2561.067712393351,
+            "y": 281.88503005929385
+          },
+          "nodeIndex": "Quarter Picker",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1191.0677123933513,
+            "y": 255.88503005929385
+          },
+          "nodeIndex": "Quarterly Results",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 907.06771239335126,
+            "y": 255.88503005929385
+          },
+          "nodeIndex": "Quarters",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 396.91019873873671,
+            "y": -50
+          },
+          "nodeIndex": "Results",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 623.06771239335126,
+            "y": 333.40787698490811
+          },
+          "nodeIndex": "Segments",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2845.067712393351,
+            "y": 281.88503005929385
+          },
+          "nodeIndex": "Sources",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

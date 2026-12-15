@@ -1,0 +1,24 @@
+relationship Results_Period
+	fromColumn: Results.Key
+	toColumn: Period.Key
+
+relationship Segments_Period
+	fromColumn: Segments.Key
+	toColumn: Period.Key
+
+relationship Countries_Period
+	fromColumn: Countries.Key
+	toColumn: Period.Key
+
+relationship Cost_Detail_Period
+	fromColumn: 'Cost Detail'.Key
+	toColumn: Period.Key
+
+relationship Balance_Sheet_Period
+	fromColumn: 'Balance Sheet'.Key
+	toColumn: Period.Key
+
+relationship Quarterly_Results_Quarters
+	fromColumn: 'Quarterly Results'.Key
+	toColumn: Quarters.Key
+

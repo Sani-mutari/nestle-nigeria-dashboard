@@ -1,0 +1,31 @@
+table 'Profit Steps'
+	lineageTag: 762f9e3a-f419-45d7-aa74-a27483dcf9ed
+
+	column Step
+		dataType: string
+		lineageTag: 6153691a-34f3-46ad-b543-2db960e16a57
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Step]
+		sortByColumn: Order
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: efc10f31-a1e8-4b1e-a99e-b4dc3245a16b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+	partition 'Profit Steps' = calculated
+		mode: import
+		source =
+				DATATABLE("Step", STRING, "Order", INTEGER, {
+				    {"Revenue", 1},
+				    {"Cost of sales", 2},
+				    {"Marketing", 3},
+				    {"Admin & other", 4},
+				    {"Net finance", 5},
+				    {"Tax", 6}
+				})
+

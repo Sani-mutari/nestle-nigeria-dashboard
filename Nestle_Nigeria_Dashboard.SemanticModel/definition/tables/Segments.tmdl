@@ -1,0 +1,43 @@
+table Segments
+	lineageTag: 3452b23a-1014-4c69-9182-963f5baf8886
+
+	column Segment
+		dataType: string
+		lineageTag: f6b29c56-1508-47d1-9b42-52dad4e42971
+		summarizeBy: none
+		sourceColumn: Segment
+
+	column Measure
+		dataType: string
+		lineageTag: c8d6d08d-1970-46e3-9e7b-90c43ffcdaed
+		summarizeBy: none
+		sourceColumn: Measure
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: f3a7ae32-eed1-4c58-9502-c4c828e91c28
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 340bc6b4-e0e5-4dbf-ab7e-c2defe3ad750
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition Segments = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblSegments", Kind = "Table"]}[Data],
+				  Unpivot = Table.UnpivotOtherColumns(Data, {"Segment", "Measure"}, "Key", "Raw"),
+				  Naira = Table.AddColumn(Unpivot, "Amount", each Number.From([Raw]) * 1000, type number),
+				  Result = Table.TransformColumnTypes(Table.RemoveColumns(Naira, {"Raw"}), {{"Segment", type text}, {"Measure", type text}, {"Key", type text}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+

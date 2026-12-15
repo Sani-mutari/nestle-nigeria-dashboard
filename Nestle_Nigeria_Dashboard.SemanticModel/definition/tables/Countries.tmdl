@@ -1,0 +1,37 @@
+table Countries
+	lineageTag: 92b41a26-c521-430e-b7c3-5f0df1151cd1
+
+	column Country
+		dataType: string
+		lineageTag: 623d038d-4f72-4cb3-8606-e48e009fc24b
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: db150139-c3ca-4693-b900-1a9071bc8926
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 1878e216-1a11-4171-af4f-4dcaf3bbd1c7
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition Countries = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblCountries", Kind = "Table"]}[Data],
+				  Unpivot = Table.UnpivotOtherColumns(Data, {"Country"}, "Key", "Raw"),
+				  Naira = Table.AddColumn(Unpivot, "Amount", each Number.From([Raw]) * 1000, type number),
+				  Result = Table.TransformColumnTypes(Table.RemoveColumns(Naira, {"Raw"}), {{"Country", type text}, {"Key", type text}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+

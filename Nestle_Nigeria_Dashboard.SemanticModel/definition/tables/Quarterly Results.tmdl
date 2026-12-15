@@ -1,0 +1,37 @@
+table 'Quarterly Results'
+	lineageTag: ed9caee4-1955-4ba0-a2b4-adf96185f7a6
+
+	column Line
+		dataType: string
+		lineageTag: e34865ea-b70d-4392-b960-620913616f5e
+		summarizeBy: none
+		sourceColumn: Line
+
+	column Key
+		dataType: string
+		isHidden
+		lineageTag: 261c56a1-4507-4ee8-a85c-3496e8b3f6cb
+		summarizeBy: none
+		sourceColumn: Key
+
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 6bd2ac1c-cf53-4553-adb2-3fb776a08b0c
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	partition 'Quarterly Results' = m
+		mode: import
+		source =
+				let
+				  Source = Excel.Workbook(File.Contents("C:\Users\USER\Downloads\Nestle_Nigeria_Data.xlsx"), null, true),
+				  Data = Source{[Item = "tblQuarters", Kind = "Table"]}[Data],
+				  Unpivot = Table.UnpivotOtherColumns(Data, {"Line"}, "Key", "Raw"),
+				  Naira = Table.AddColumn(Unpivot, "Amount", each Number.From([Raw]) * 1000, type number),
+				  Result = Table.TransformColumnTypes(Table.RemoveColumns(Naira, {"Raw"}), {{"Line", type text}, {"Key", type text}})
+				in
+				  Result
+
+	annotation PBI_ResultType = Table
+
